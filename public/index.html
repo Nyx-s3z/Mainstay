@@ -44,6 +44,30 @@ h2{font-size:20px;font-weight:600;text-shadow:none}
 .emu span{transform:none;position:absolute;left:0;right:0;bottom:14px;font-size:18px}.emu .pic{top:25%;width:36%;max-height:30%}
 #kinds button{display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:22px;padding:18px}#kinds .pic{position:static;transform:none;width:52px;height:52px;border-radius:0}
 dialog{background:#0a0a0a;border-color:#222}
+
+#details{width:min(100vw,1100px);height:min(100dvh,900px);max-width:100vw;max-height:100dvh;margin:auto;padding:0;overflow:auto;border-radius:30px;background:#050505f2;border:1px solid #ffffff24;color:#fff;box-shadow:0 24px 90px #000b;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+#details::backdrop{background:#000b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.detail-wrap{min-height:100%;padding:clamp(18px,4vw,38px);background:radial-gradient(ellipse at 75% 0%,#ffffff12,transparent 45%)}
+.detail-top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3;padding:4px 0 18px;background:linear-gradient(#050505f5 72%,transparent)}
+.detail-top h2{padding:0;margin:0;font-size:clamp(20px,3vw,27px);flex:1}
+.detail-close{width:44px;height:44px;padding:0;font-size:20px}
+.detail-play{padding:13px 25px;min-width:110px;background:linear-gradient(135deg,#ffffff36,#ffffff12);border-color:#ffffff55;box-shadow:inset 1px 1px 1px #ffffff8c,0 8px 28px #0008}
+.detail-hero{display:grid;grid-template-columns:minmax(130px,210px) 1fr;gap:clamp(18px,4vw,34px);align-items:center;margin:10px 0 24px}
+.detail-cover{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;background:#141414;border:1px solid #ffffff20;box-shadow:0 18px 45px #0008}
+.detail-name{font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.05;margin-bottom:10px}
+.detail-sub{color:#aaa;font-size:14px}
+.detail-platforms{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 28px}
+.platform-option{border-radius:17px;padding:12px 17px;background:#ffffff0a;border:1px solid #ffffff20;box-shadow:none;color:#ddd}
+.platform-option.selected{background:linear-gradient(135deg,#ffffff28,#ffffff0d);border-color:#ffffffa0;color:#fff;box-shadow:inset 1px 1px 1px #ffffff66,0 6px 20px #0007}
+.detail-section-title{font-size:17px;font-weight:700;margin:25px 0 12px;padding:0;text-shadow:none}
+.detail-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.detail-meta-card{padding:15px 16px;min-height:82px;border-radius:18px;background:linear-gradient(135deg,#ffffff12,#ffffff05);border:1px solid #ffffff18;box-shadow:inset 1px 1px 0 #ffffff13}
+.detail-meta-card small{display:block;color:#999;font-size:11px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}
+.detail-meta-card strong{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.detail-description{color:#c9c9c9;font-size:14px;line-height:1.75;white-space:pre-wrap}
+.detail-loading{color:#999;font-size:13px}
+@media(max-width:620px){#details{border-radius:0}.detail-wrap{padding:18px}.detail-hero{grid-template-columns:104px 1fr;gap:15px}.detail-name{font-size:27px}.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-top{gap:8px}.detail-play{padding:12px 17px}}
+
 </style></head><body><div id="bg"></div>
 <div id="top"><button class="round" id="acctBtn" aria-label="Accounts">👤</button><button class="round" id="add" aria-label="Add game">+</button>
 <input id="q" type="search" placeholder="⌕ Search all games"><button id="status"><span id="pad">🎮</span><span id="net"></span><span id="bat"></span><span id="clock"></span></button></div>
@@ -58,6 +82,15 @@ dialog{background:#0a0a0a;border-color:#222}
 <button value="save">Save game</button> <button value="cancel" formnovalidate>Cancel</button></form></dialog>
 <dialog id="acct"><form method="dialog"><h3>Accounts</h3><p class="note"><a href="/auth/steam">Sign in with Steam</a></p><button type="button" id="import">Import Steam games</button><p class="note" id="msg"></p><button>Done</button></form></dialog>
 <dialog id="pads"><button class="round" id="close" aria-label="Close">✕</button><div class="grid" id="kinds"></div><p id="help"></p></dialog>
+
+<dialog id="details"><div class="detail-wrap">
+<div class="detail-top"><button class="detail-close" id="detailBack" aria-label="Back">←</button><h2>Other ways to play</h2><button class="detail-play" id="detailPlay">▶ Play</button></div>
+<div class="detail-hero"><img class="detail-cover" id="detailCover" alt=""><div><div class="detail-name" id="detailName"></div><div class="detail-sub" id="detailPlatformLabel">Choose where you want to play</div></div></div>
+<div class="detail-platforms" id="detailPlatforms"></div>
+<h2 class="detail-section-title">Game information</h2><div class="detail-meta" id="detailMeta"><div class="detail-loading">Loading game information…</div></div>
+<h2 class="detail-section-title">About this game</h2><p class="detail-description" id="detailDescription">Finding the game's description…</p>
+</div></dialog>
+
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
@@ -104,10 +137,54 @@ function select(g){
   $('actions').replaceChildren(...g?[btn('▶ Play',()=>play(g)),btn(g.fav?'★':'☆',()=>{g.fav=!g.fav;save();select(g)}),btn('Edit',()=>open_(g)),
     btn('Remove',e=>{if(e.target.textContent==='Remove')return e.target.textContent='Tap again to remove';games=games.filter(x=>x!==g);save();render()})]:[]);
 }
+
+let detailGame=null,detailChoices=[],detailChoice=0,detailRequest=0;
+function platformsFor(g){
+ const out=[];
+ for(const w of WAYS)if(w[4].some(n=>n.toLowerCase()===g.name.toLowerCase())&&!out.some(p=>p.name===w[0]))out.push({name:w[0],link:w[3],badge:w[1]});
+ const current=source(g.link||'');
+ if(g.link&&!out.some(p=>p.name.toLowerCase()===current.toLowerCase()))out.unshift({name:current,link:g.link,badge:current});
+ else if(g.link){const p=out.find(p=>p.name.toLowerCase()===current.toLowerCase());if(p&&current==='Steam')p.link=g.link}
+ return out;
+}
+function setDetailChoice(i){
+ detailChoice=i;const p=detailChoices[i];
+ $('detailPlatforms').querySelectorAll('button').forEach((b,n)=>b.classList.toggle('selected',n===i));
+ $('detailPlatformLabel').textContent=p?'Selected platform · '+p.name:'Choose where you want to play';
+}
+function openGame(g){
+ select(g);const choices=platformsFor(g);
+ if(choices.length<2){play(g);return}
+ showGameDetails(g,choices);
+}
+async function showGameDetails(g,choices){
+ detailGame=g;detailChoices=choices;detailChoice=0;
+ $('detailName').textContent=g.name;$('detailCover').src=g.art||'';
+ $('detailCover').style.display=g.art?'block':'none';
+ $('detailPlatforms').replaceChildren(...choices.map((p,i)=>{const b=btn(p.name,()=>setDetailChoice(i),'platform-option');if(i===0)b.classList.add('selected');return b}));
+ $('detailPlatformLabel').textContent='Selected platform · '+choices[0].name;
+ $('detailPlay').onclick=()=>{const p=detailChoices[detailChoice];if(!p)return;const target=p.link||g.link;if(!target)return;g.link=target;g.played=Date.now();save();location.href=target};
+ $('detailMeta').innerHTML='<div class="detail-loading">Loading game information…</div>';$('detailDescription').textContent='Finding the game description…';
+ $('details').showModal();const request=++detailRequest;
+ try{
+  const d=await(await fetch('/api/game-details?name='+encodeURIComponent(g.name)+'&url='+encodeURIComponent(g.link||''))).json();
+  if(request!==detailRequest||detailGame!==g)return;
+  const fields=[['Publisher',d.publisher],['Developer',d.developer],['Input',d.input],['Players',d.players],['Release date',d.releaseDate],['Genre',d.genre]];
+  $('detailMeta').replaceChildren(...fields.map(([label,value])=>{const card=el('div','','detail-meta-card');card.append(el('small',label),el('strong',value||'Not available'));return card}));
+  $('detailDescription').textContent=d.description||'A full description is not available for this game yet.';
+  if(d.art&&!g.art){$('detailCover').src=d.art;$('detailCover').style.display='block'}
+ }catch(e){
+  if(request!==detailRequest)return;
+  $('detailMeta').replaceChildren(...['Publisher','Developer','Input','Players','Release date','Genre'].map(label=>{const card=el('div','','detail-meta-card');card.append(el('small',label),el('strong','Not available'));return card}));
+  $('detailDescription').textContent='Game information could not be loaded right now.';
+ }
+}
+$('detailBack').onclick=()=>$('details').close();
+
 function render(){
   const q=$('q').value.toLowerCase(),list=games.filter(g=>g.name.toLowerCase().includes(q)).sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.played||0)-(a.played||0));
   $('title').textContent=q?'Search results':'Your games';
-  $('games').replaceChildren(...list.map(g=>{const t=tile(g.name,()=>cur===g?play(g):(select(g),mark(t)),source(g.link),g.art);t.classList.add('game');t.g=g;if(!g.art)cover(t,g.name);return t}),tile('+ Add game',()=>open_()));
+  $('games').replaceChildren(...list.map(g=>{const t=tile(g.name,()=>openGame(g),source(g.link),g.art);t.classList.add('game');t.g=g;if(!g.art)cover(t,g.name);return t}),tile('+ Add game',()=>open_()));
   select(list.includes(cur)?cur:list[0]);
 }
 function mark(t){document.querySelector('.focus')?.classList.remove('focus');t.classList.add('focus')}
@@ -121,7 +198,7 @@ for(const n of ['GameCube','Nintendo 64','Game Boy','Game Boy Advance','NES','Su
 for(const [name,badge,match,link,list] of WAYS){
   const w=tile(name,()=>{let g=games.find(x=>x.link===link);if(!g){g={name,link};games.push(g);save()}$('q').value='';cur=g;render();scrollTo({top:0,behavior:'smooth'})});w.classList.add('way');const im=icon(w,slug(name),name.includes('App')?'bag':'pad');
   if(!name.includes('App')&&name!=='Apple Arcade')lookup(name).then(u=>{if(u&&w.contains(im))im.src=u;else if(u){w.querySelector('.pic').remove();const i=el('img','','pic');i.alt='';i.src=u;w.prepend(i)}});$('ways').append(w);
-  const r=el('div','','row');r.append(...list.map(n=>{const t=tile(n,()=>location.href=link,badge);cover(t,n);return t}));$('services').append(el('h2',name),r);
+  const r=el('div','','row');r.append(...list.map(n=>{const t=tile(n,()=>{let g=games.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!g){g={name:n,link,played:0};games.push(g);save()}openGame(g)},badge);cover(t,n);return t}));$('services').append(el('h2',name),r);
 }
 const HELP={'Backbone':'Plug your iPhone into the controller (USB-C or Lightning, depending on the model). No Bluetooth pairing is needed. Then press any button.',
 'Xbox':'Turn the controller on, then hold the pair button until the Xbox button flashes quickly. On iPhone open Settings, Bluetooth and tap the controller.',
