@@ -152,9 +152,30 @@ function setDetailChoice(i){
  $('detailPlatforms').querySelectorAll('button').forEach((b,n)=>b.classList.toggle('selected',n===i));
  $('detailPlatformLabel').textContent=p?'Selected platform · '+p.name:'Choose where you want to play';
 }
+function launchPlatform(platform,g){
+ const target=platform?.link||g?.link||'';
+ const steamId=(/\\/app\\/(\\d+)/i.exec(target)||/\\/app\\/(\\d+)/i.exec(g?.link||'')||[])[1];
+ if(platform?.name?.toLowerCase()==='steam'&&steamId){
+  const fallback='https://store.steampowered.com/app/'+steamId+'/';
+  let leftPage=false;
+  const clear=()=>{leftPage=true;clearTimeout(timer);document.removeEventListener('visibilitychange',onVisibility)};
+  const onVisibility=()=>{if(document.hidden)clear()};
+  document.addEventListener('visibilitychange',onVisibility);
+  const timer=setTimeout(()=>{document.removeEventListener('visibilitychange',onVisibility);if(!leftPage&&!document.hidden)location.href=fallback},1800);
+  location.href='steam://store/'+steamId;
+  return;
+ }
+ // GeForce NOW's browser client is its web app; this URL works without requiring
+ // a separately installed desktop application or a special launcher.
+ if(platform?.name?.toLowerCase()==='geforce now'){
+  location.href='https://play.geforcenow.com';
+  return;
+ }
+ location.href=target;
+}
 function openGame(g){
  select(g);const choices=platformsFor(g);
- if(choices.length<2){play(g);return}
+ if(choices.length<2){const current=source(g.link||'');launchPlatform({name:current,link:g.link},g);return}
  showGameDetails(g,choices);
 }
 async function showGameDetails(g,choices){
@@ -163,7 +184,7 @@ async function showGameDetails(g,choices){
  $('detailCover').style.display=g.art?'block':'none';
  $('detailPlatforms').replaceChildren(...choices.map((p,i)=>{const b=btn(p.name,()=>setDetailChoice(i),'platform-option');if(i===0)b.classList.add('selected');return b}));
  $('detailPlatformLabel').textContent='Selected platform · '+choices[0].name;
- $('detailPlay').onclick=()=>{const p=detailChoices[detailChoice];if(!p)return;const target=p.link||g.link;if(!target)return;g.link=target;g.played=Date.now();save();location.href=target};
+ $('detailPlay').onclick=()=>{const p=detailChoices[detailChoice];if(!p)return;const target=p.link||g.link;if(!target)return;g.link=target;g.played=Date.now();save();launchPlatform(p,g)};
  $('detailMeta').innerHTML='<div class="detail-loading">Loading game information…</div>';$('detailDescription').textContent='Finding the game description…';
  $('details').showModal();const request=++detailRequest;
  try{
