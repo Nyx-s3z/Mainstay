@@ -13,6 +13,7 @@ function user(req){
   const m=/(?:^|; )sid=(\d{17})\.([a-f0-9]{64})/.exec(req.headers.cookie||'');
   return m&&crypto.timingSafeEqual(Buffer.from(sign(m[1])),Buffer.from(m[2]))?m[1]:null;
 }
+const art=new Map();
 http.createServer(async(req,res)=>{
   try{
     const u=new URL(req.url,BASE);
@@ -40,6 +41,20 @@ http.createServer(async(req,res)=>{
       if(!games)return send(res,403,'{"error":"Set your Steam Game details privacy to Public."}');
       return send(res,200,JSON.stringify(games.map(g=>({appid:g.appid,name:g.name}))));
     }
+    if(u.pathname==='/api/art'){
+      const term=(u.searchParams.get('term')||'').slice(0,60);
+      if(!art.has(term)){
+        const r=await fetch('https://itunes.apple.com/search?'+new URLSearchParams({term,entity:'software',limit:'5',country:'us'}));
+        if(!r.ok)return send(res,200,'{}');
+        const word=term.toLowerCase().split(/[ :]/)[0];
+        const hit=(await r.json()).results.find(x=>x.trackName.toLowerCase().includes(word));
+        if(art.size>500)art.clear();
+        art.set(term,hit?.artworkUrl512||'');
+      }
+      return send(res,200,JSON.stringify({url:art.get(term)}));
+    }
+    const own=/^\/icons\/([a-z0-9-]+\.png)$/.exec(u.pathname);
+    if(own){const file=path.join(__dirname,'public','icons',own[1]);return fs.existsSync(file)?send(res,200,fs.readFileSync(file),'image/png'):send(res,404,'','text/plain')}
     const f=FILES[u.pathname];
     if(!f)return send(res,404,'Not found','text/plain');
     send(res,200,fs.readFileSync(path.join(__dirname,'public',f[0])),f[1]);
