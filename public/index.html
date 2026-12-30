@@ -154,7 +154,7 @@ function setDetailChoice(i){
 }
 function launchPlatform(platform,g){
  const target=platform?.link||g?.link||'';
- const steamId=(/\\/app\\/(\\d+)/i.exec(target)||/\\/app\\/(\\d+)/i.exec(g?.link||'')||[])[1];
+ const steamId=(/\/app\/(\d+)/i.exec(target)||/\/app\/(\d+)/i.exec(g?.link||'')||[])[1];
  if(platform?.name?.toLowerCase()==='steam'&&steamId){
   const fallback='https://store.steampowered.com/app/'+steamId+'/';
   let leftPage=false;
