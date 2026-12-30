@@ -41,6 +41,27 @@ http.createServer(async(req,res)=>{
       if(!games)return send(res,403,'{"error":"Set your Steam Game details privacy to Public."}');
       return send(res,200,JSON.stringify(games.map(g=>({appid:g.appid,name:g.name}))));
     }
+
+    if(u.pathname==='/api/game-details'){
+      const name=(u.searchParams.get('name')||'').slice(0,100),gameUrl=u.searchParams.get('url')||'';
+      if(!name)return send(res,400,JSON.stringify({error:'Game name is required.'}));
+      let data=null,appId=(/\/app\/(\d+)/.exec(gameUrl)||[])[1];
+      try{
+        if(!appId){const search=await fetch('https://store.steampowered.com/api/storesearch/?'+new URLSearchParams({term:name,l:'english',cc:'US'}));if(search.ok){const items=(await search.json()).items||[],hit=items.find(x=>x.name.toLowerCase()===name.toLowerCase())||items[0];if(hit)appId=String(hit.id)}}
+        if(appId){const response=await fetch('https://store.steampowered.com/api/appdetails?'+new URLSearchParams({appids:appId,l:'english',cc:'US'}));if(response.ok){const payload=await response.json();if(payload[appId]?.success)data=payload[appId].data}}
+      }catch(e){console.error('Steam metadata:',e.message)}
+      if(data){
+        const cats=(data.categories||[]).map(x=>x.description),multi=cats.some(x=>/multi-player|co-op|pvp|online/i.test(x)),single=cats.some(x=>/single-player/i.test(x)),input=[];
+        if(cats.some(x=>/controller/i.test(x)))input.push('Controller');
+        if(data.platforms?.windows||data.platforms?.mac||data.platforms?.linux)input.push('Keyboard & mouse');
+        return send(res,200,JSON.stringify({publisher:(data.publishers||[]).join(', '),developer:(data.developers||[]).join(', '),input:input.join(' / ')||'See platform requirements',players:multi&&single?'Single-player and multiplayer':multi?'Multiplayer':'Single-player',releaseDate:data.release_date?.date||'',genre:(data.genres||[]).map(x=>x.description).join(', '),description:(data.detailed_description||data.about_the_game||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim(),art:data.header_image||''}));
+      }
+      try{
+        const r=await fetch('https://itunes.apple.com/search?'+new URLSearchParams({term:name,entity:'software',limit:'8',country:'us'}));
+        if(r.ok){const results=(await r.json()).results||[],word=name.toLowerCase(),hit=results.find(x=>x.trackName.toLowerCase()===word)||results.find(x=>x.trackName.toLowerCase().includes(word))||results[0];if(hit)return send(res,200,JSON.stringify({publisher:hit.sellerName||hit.artistName||'',developer:hit.artistName||'',input:'Touchscreen; controller support varies',players:'Not listed',releaseDate:hit.releaseDate?new Date(hit.releaseDate).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):'',genre:hit.primaryGenreName||'',description:hit.description||'',art:hit.artworkUrl512||''}))}
+      }catch(e){console.error('App Store metadata:',e.message)}
+      return send(res,200,JSON.stringify({}));
+    }
     if(u.pathname==='/api/art'){
       const term=(u.searchParams.get('term')||'').slice(0,60);
       if(!art.has(term)){
