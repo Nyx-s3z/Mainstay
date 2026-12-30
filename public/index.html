@@ -44,6 +44,108 @@ h2{font-size:20px;font-weight:600;text-shadow:none}
 .emu span{transform:none;position:absolute;left:0;right:0;bottom:14px;font-size:18px}.emu .pic{top:25%;width:36%;max-height:30%}
 #kinds button{display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:22px;padding:18px}#kinds .pic{position:static;transform:none;width:52px;height:52px;border-radius:0}
 dialog{background:#0a0a0a;border-color:#222}
+
+#details{width:min(100vw,1100px);height:min(100dvh,900px);max-width:100vw;max-height:100dvh;margin:auto;padding:0;overflow:auto;border-radius:30px;background:#050505f2;border:1px solid #ffffff24;color:#fff;box-shadow:0 24px 90px #000b;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+#details::backdrop{background:#000b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.detail-wrap{min-height:100%;padding:clamp(18px,4vw,38px);background:radial-gradient(ellipse at 75% 0%,#ffffff12,transparent 45%)}
+.detail-top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3;padding:4px 0 18px;background:linear-gradient(#050505f5 72%,transparent)}
+.detail-top h2{padding:0;margin:0;font-size:clamp(20px,3vw,27px);flex:1}
+.detail-close{width:44px;height:44px;padding:0;font-size:20px}
+.detail-play{padding:13px 25px;min-width:110px;background:linear-gradient(135deg,#ffffff36,#ffffff12);border-color:#ffffff55;box-shadow:inset 1px 1px 1px #ffffff8c,0 8px 28px #0008}
+.detail-hero{display:grid;grid-template-columns:minmax(130px,210px) 1fr;gap:clamp(18px,4vw,34px);align-items:center;margin:10px 0 24px}
+.detail-cover{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;background:#141414;border:1px solid #ffffff20;box-shadow:0 18px 45px #0008}
+.detail-name{font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.05;margin-bottom:10px}
+.detail-sub{color:#aaa;font-size:14px}
+.detail-platforms{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 28px}
+.platform-option{border-radius:17px;padding:12px 17px;background:#ffffff0a;border:1px solid #ffffff20;box-shadow:none;color:#ddd}
+.platform-option.selected{background:linear-gradient(135deg,#ffffff28,#ffffff0d);border-color:#ffffffa0;color:#fff;box-shadow:inset 1px 1px 1px #ffffff66,0 6px 20px #0007}
+.detail-section-title{font-size:17px;font-weight:700;margin:25px 0 12px;padding:0;text-shadow:none}
+.detail-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.detail-meta-card{padding:15px 16px;min-height:82px;border-radius:18px;background:linear-gradient(135deg,#ffffff12,#ffffff05);border:1px solid #ffffff18;box-shadow:inset 1px 1px 0 #ffffff13}
+.detail-meta-card small{display:block;color:#999;font-size:11px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}
+.detail-meta-card strong{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.detail-description{color:#c9c9c9;font-size:14px;line-height:1.75;white-space:pre-wrap}
+.detail-loading{color:#999;font-size:13px}
+@media(max-width:620px){#details{border-radius:0}.detail-wrap{padding:18px}.detail-hero{grid-template-columns:104px 1fr;gap:15px}.detail-name{font-size:27px}.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-top{gap:8px}.detail-play{padding:12px 17px}}
+
+
+/* Mainstay mobile-first glass refresh: Backbone-inspired usability, original identity */
+:root{color-scheme:dark;--glass:rgba(28,29,36,.58);--line:rgba(255,255,255,.13);--muted:#a8aab4;--accent:#dce6ff}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% -15%,#343847 0%,#111218 38%,#07080b 78%) fixed;color:#f7f7fa}
+#bg{display:block;opacity:.22;filter:blur(34px) saturate(.8);transform:scale(1.08)}
+#bg::after{background:linear-gradient(180deg,#07080b55 0%,#07080b99 50%,#07080b 100%)}
+#top{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));gap:9px;padding:8px;border:1px solid var(--line);border-radius:25px;background:rgba(24,25,31,.64);box-shadow:0 12px 36px #0005,inset 0 1px #ffffff18;backdrop-filter:blur(28px) saturate(1.55);-webkit-backdrop-filter:blur(28px) saturate(1.55)}
+#top .round{width:42px;height:42px;flex:none;border-radius:15px;font-size:19px}
+#q{width:auto;min-width:0;flex:1;height:42px;border-radius:15px;background:#ffffff0c;border-color:#ffffff12;box-shadow:inset 0 1px #ffffff0b;font-size:14px}
+#status{width:42px;min-width:42px;height:42px;justify-content:center;overflow:hidden;border-radius:15px;background:#ffffff0c;border-color:#ffffff12;padding:0;font-size:16px}
+#status #net,#status #bat,#status #clock{display:none}
+#hero{min-height:clamp(190px,34dvh,330px);padding:112px 22px 18px;gap:14px;position:relative}
+#hero:before{content:"MAINSTAY";display:block;font-size:11px;font-weight:800;letter-spacing:.22em;color:#ffffff88}
+#actions{gap:9px}
+#actions button{border-radius:15px;padding:11px 17px;background:rgba(255,255,255,.12);border-color:#ffffff24;backdrop-filter:blur(20px)}
+#actions button:first-child{background:#f5f6fa;color:#101116;border-color:#fff}
+h2{padding:22px 20px 0;font-size:19px;font-weight:700;letter-spacing:-.025em}
+.row{gap:13px;padding:14px 20px 19px;scroll-padding:20px}
+.tile{height:clamp(170px,27vh,235px);aspect-ratio: .78;border-radius:22px;border:1px solid #ffffff18;background:#202127 center/cover;box-shadow:0 9px 26px #0005;isolation:isolate;transition:transform .22s ease,border-color .22s ease}
+.tile:before{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000c);z-index:-0}
+.tile span,.tile i,.tile .pic{z-index:1}
+.tile span{font-size:14px;font-weight:700;text-shadow:0 2px 12px #000}
+.tile i{right:9px;top:9px;bottom:auto;padding:5px 8px;background:rgba(8,9,12,.68);border:1px solid #ffffff24;backdrop-filter:blur(12px);font-size:10px}
+.tile.game span{margin-bottom:2px;max-width:88%}
+.tile.focus{outline:2px solid #f2f4ff;outline-offset:2px;transform:scale(1.025);border-color:#fff}
+.emu{height:clamp(178px,28vh,240px);aspect-ratio:1;border-radius:23px;background:linear-gradient(145deg,#292b34,#101116);border:1px solid #ffffff1b}
+.emu:before{inset:0;background:linear-gradient(145deg,#ffffff12,transparent 60%)}
+.emu .pic{width:38%;max-height:38%;top:31%;filter:drop-shadow(0 8px 18px #0008)}
+.emu span{bottom:18px;font-weight:700}
+.way{height:116px;aspect-ratio:1.18;border-radius:21px;background:linear-gradient(145deg,#292b34aa,#111217dd);border:1px solid #ffffff1c}
+.way:before{inset:0;background:linear-gradient(145deg,#ffffff0d,transparent)}
+.way .pic{height:43%;top:35%;filter:drop-shadow(0 6px 14px #0008)}
+.way span{position:absolute;bottom:12px;font-size:12px;font-weight:700}
+#services>h2{padding-top:15px;font-size:15px;color:#c5c7d0}
+#news{padding:12px 20px 20px}
+#news p{margin:9px 0;padding:16px 17px;max-width:none;border-radius:19px;background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px #ffffff10,0 8px 24px #0003;backdrop-filter:blur(22px);font-size:13px;color:#d7d8df}
+.glass,button,input{background:rgba(255,255,255,.075);border:1px solid var(--line);box-shadow:inset 0 1px #ffffff14,0 8px 24px #0003;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4)}
+button{border-radius:16px}
+#mainNav{position:fixed;z-index:12;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;border-radius:24px;background:rgba(25,26,32,.78);border:1px solid #ffffff20;box-shadow:0 12px 42px #0009,inset 0 1px #ffffff20;backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7)}
+#mainNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:8px 4px;border:1px solid transparent;border-radius:17px;background:transparent;box-shadow:none;color:#aeb0ba;font-size:10px;font-weight:600}
+#mainNav button b{font-size:18px;line-height:1.1;font-weight:500}
+#mainNav button.active{background:#ffffff15;border-color:#ffffff12;color:#fff}
+#details{width:min(100vw,720px);height:100dvh;max-height:100dvh;border-radius:0;background:rgba(12,13,17,.94);border:0;backdrop-filter:blur(32px) saturate(1.6)}
+.detail-wrap{padding:calc(16px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 85% 0%,#aab6d51c,transparent 44%)}
+.detail-top{top:0;padding:8px 0 15px;background:linear-gradient(rgba(12,13,17,.97) 70%,transparent)}
+.detail-top h2{font-size:17px}
+.detail-close,.detail-play{border-radius:15px}
+.detail-play{background:#f1f2f6;color:#111217;border-color:#fff;box-shadow:0 7px 24px #0008}
+.detail-hero{grid-template-columns:108px 1fr;gap:17px;margin:8px 0 20px}
+.detail-cover{border-radius:19px}
+.detail-name{font-size:27px}
+.detail-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0 23px}
+.platform-option{border-radius:16px;padding:14px 10px;background:#ffffff0a;border-color:#ffffff18;text-align:center;font-size:13px}
+.platform-option.selected{background:#ffffff1d;border-color:#ffffff75}
+.detail-section-title{font-size:15px;margin:23px 0 11px}
+.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.detail-meta-card{min-height:75px;padding:13px;border-radius:16px;background:linear-gradient(145deg,#ffffff12,#ffffff06);border-color:#ffffff15}
+.detail-description{font-size:13px;line-height:1.7}
+dialog:not(#details){border-radius:25px;background:rgba(19,20,26,.96);border-color:#ffffff24;backdrop-filter:blur(28px)}
+dialog input{border-radius:15px;padding:13px 15px;background:#ffffff0c}
+#pads{padding:18px}
+#pads .grid{gap:9px}
+#kinds button{border-radius:18px;background:#ffffff0a;border-color:#ffffff18}
+@media(min-width:700px){
+ body{padding-bottom:35px}
+ #hero{padding-left:34px;padding-right:34px}
+ h2{padding-left:34px}
+ .row{padding-left:34px;padding-right:34px}
+ #news{padding-left:34px;padding-right:34px}
+ #mainNav{left:50%;right:auto;transform:translateX(-50%);width:min(480px,calc(100vw - 32px))}
+ #details{height:min(92dvh,900px);border:1px solid #ffffff24;border-radius:28px}
+ .detail-wrap{padding:28px}
+ .detail-hero{grid-template-columns:160px 1fr}
+ .detail-platforms{display:flex}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style></head><body><div id="bg"></div>
 <div id="top"><button class="round" id="acctBtn" aria-label="Accounts">👤</button><button class="round" id="add" aria-label="Add game">+</button>
 <input id="q" type="search" placeholder="⌕ Search all games"><button id="status"><span id="pad">🎮</span><span id="net"></span><span id="bat"></span><span id="clock"></span></button></div>
@@ -58,6 +160,15 @@ dialog{background:#0a0a0a;border-color:#222}
 <button value="save">Save game</button> <button value="cancel" formnovalidate>Cancel</button></form></dialog>
 <dialog id="acct"><form method="dialog"><h3>Accounts</h3><p class="note"><a href="/auth/steam">Sign in with Steam</a></p><button type="button" id="import">Import Steam games</button><p class="note" id="msg"></p><button>Done</button></form></dialog>
 <dialog id="pads"><button class="round" id="close" aria-label="Close">✕</button><div class="grid" id="kinds"></div><p id="help"></p></dialog>
+
+<dialog id="details"><div class="detail-wrap">
+<div class="detail-top"><button class="detail-close" id="detailBack" aria-label="Back">←</button><h2>Other ways to play</h2><button class="detail-play" id="detailPlay">▶ Play</button></div>
+<div class="detail-hero"><img class="detail-cover" id="detailCover" alt=""><div><div class="detail-name" id="detailName"></div><div class="detail-sub" id="detailPlatformLabel">Choose where you want to play</div></div></div>
+<div class="detail-platforms" id="detailPlatforms"></div>
+<h2 class="detail-section-title">Game information</h2><div class="detail-meta" id="detailMeta"><div class="detail-loading">Loading game information…</div></div>
+<h2 class="detail-section-title">About this game</h2><p class="detail-description" id="detailDescription">Finding the game's description…</p>
+</div></dialog>
+
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
@@ -104,10 +215,75 @@ function select(g){
   $('actions').replaceChildren(...g?[btn('▶ Play',()=>play(g)),btn(g.fav?'★':'☆',()=>{g.fav=!g.fav;save();select(g)}),btn('Edit',()=>open_(g)),
     btn('Remove',e=>{if(e.target.textContent==='Remove')return e.target.textContent='Tap again to remove';games=games.filter(x=>x!==g);save();render()})]:[]);
 }
+
+let detailGame=null,detailChoices=[],detailChoice=0,detailRequest=0;
+function platformsFor(g){
+ const out=[];
+ for(const w of WAYS)if(w[4].some(n=>n.toLowerCase()===g.name.toLowerCase())&&!out.some(p=>p.name===w[0]))out.push({name:w[0],link:w[3],badge:w[1]});
+ const current=source(g.link||'');
+ if(g.link&&!out.some(p=>p.name.toLowerCase()===current.toLowerCase()))out.unshift({name:current,link:g.link,badge:current});
+ else if(g.link){const p=out.find(p=>p.name.toLowerCase()===current.toLowerCase());if(p&&current==='Steam')p.link=g.link}
+ return out;
+}
+function setDetailChoice(i){
+ detailChoice=i;const p=detailChoices[i];
+ $('detailPlatforms').querySelectorAll('button').forEach((b,n)=>b.classList.toggle('selected',n===i));
+ $('detailPlatformLabel').textContent=p?'Selected platform · '+p.name:'Choose where you want to play';
+}
+function launchPlatform(platform,g){
+ const target=platform?.link||g?.link||'';
+ const steamId=(/\/app\/(\d+)/i.exec(target)||/\/app\/(\d+)/i.exec(g?.link||'')||[])[1];
+ if(platform?.name?.toLowerCase()==='steam'&&steamId){
+  const fallback='https://store.steampowered.com/app/'+steamId+'/';
+  let leftPage=false;
+  const clear=()=>{leftPage=true;clearTimeout(timer);document.removeEventListener('visibilitychange',onVisibility)};
+  const onVisibility=()=>{if(document.hidden)clear()};
+  document.addEventListener('visibilitychange',onVisibility);
+  const timer=setTimeout(()=>{document.removeEventListener('visibilitychange',onVisibility);if(!leftPage&&!document.hidden)location.href=fallback},1800);
+  location.href='steam://store/'+steamId;
+  return;
+ }
+ // GeForce NOW's browser client is its web app; this URL works without requiring
+ // a separately installed desktop application or a special launcher.
+ if(platform?.name?.toLowerCase()==='geforce now'){
+  location.href='https://play.geforcenow.com';
+  return;
+ }
+ location.href=target;
+}
+function openGame(g){
+ select(g);const choices=platformsFor(g);
+ if(choices.length<2){const current=source(g.link||'');launchPlatform({name:current,link:g.link},g);return}
+ showGameDetails(g,choices);
+}
+async function showGameDetails(g,choices){
+ detailGame=g;detailChoices=choices;detailChoice=0;
+ $('detailName').textContent=g.name;$('detailCover').src=g.art||'';
+ $('detailCover').style.display=g.art?'block':'none';
+ $('detailPlatforms').replaceChildren(...choices.map((p,i)=>{const b=btn(p.name,()=>setDetailChoice(i),'platform-option');if(i===0)b.classList.add('selected');return b}));
+ $('detailPlatformLabel').textContent='Selected platform · '+choices[0].name;
+ $('detailPlay').onclick=()=>{const p=detailChoices[detailChoice];if(!p)return;const target=p.link||g.link;if(!target)return;g.link=target;g.played=Date.now();save();launchPlatform(p,g)};
+ $('detailMeta').innerHTML='<div class="detail-loading">Loading game information…</div>';$('detailDescription').textContent='Finding the game description…';
+ $('details').showModal();const request=++detailRequest;
+ try{
+  const d=await(await fetch('/api/game-details?name='+encodeURIComponent(g.name)+'&url='+encodeURIComponent(g.link||''))).json();
+  if(request!==detailRequest||detailGame!==g)return;
+  const fields=[['Publisher',d.publisher],['Developer',d.developer],['Input',d.input],['Players',d.players],['Release date',d.releaseDate],['Genre',d.genre]];
+  $('detailMeta').replaceChildren(...fields.map(([label,value])=>{const card=el('div','','detail-meta-card');card.append(el('small',label),el('strong',value||'Not available'));return card}));
+  $('detailDescription').textContent=d.description||'A full description is not available for this game yet.';
+  if(d.art&&!g.art){$('detailCover').src=d.art;$('detailCover').style.display='block'}
+ }catch(e){
+  if(request!==detailRequest)return;
+  $('detailMeta').replaceChildren(...['Publisher','Developer','Input','Players','Release date','Genre'].map(label=>{const card=el('div','','detail-meta-card');card.append(el('small',label),el('strong','Not available'));return card}));
+  $('detailDescription').textContent='Game information could not be loaded right now.';
+ }
+}
+$('detailBack').onclick=()=>$('details').close();
+
 function render(){
   const q=$('q').value.toLowerCase(),list=games.filter(g=>g.name.toLowerCase().includes(q)).sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.played||0)-(a.played||0));
   $('title').textContent=q?'Search results':'Your games';
-  $('games').replaceChildren(...list.map(g=>{const t=tile(g.name,()=>cur===g?play(g):(select(g),mark(t)),source(g.link),g.art);t.classList.add('game');t.g=g;if(!g.art)cover(t,g.name);return t}),tile('+ Add game',()=>open_()));
+  $('games').replaceChildren(...list.map(g=>{const t=tile(g.name,()=>openGame(g),source(g.link),g.art);t.classList.add('game');t.g=g;if(!g.art)cover(t,g.name);return t}),tile('+ Add game',()=>open_()));
   select(list.includes(cur)?cur:list[0]);
 }
 function mark(t){document.querySelector('.focus')?.classList.remove('focus');t.classList.add('focus')}
@@ -121,7 +297,7 @@ for(const n of ['GameCube','Nintendo 64','Game Boy','Game Boy Advance','NES','Su
 for(const [name,badge,match,link,list] of WAYS){
   const w=tile(name,()=>{let g=games.find(x=>x.link===link);if(!g){g={name,link};games.push(g);save()}$('q').value='';cur=g;render();scrollTo({top:0,behavior:'smooth'})});w.classList.add('way');const im=icon(w,slug(name),name.includes('App')?'bag':'pad');
   if(!name.includes('App')&&name!=='Apple Arcade')lookup(name).then(u=>{if(u&&w.contains(im))im.src=u;else if(u){w.querySelector('.pic').remove();const i=el('img','','pic');i.alt='';i.src=u;w.prepend(i)}});$('ways').append(w);
-  const r=el('div','','row');r.append(...list.map(n=>{const t=tile(n,()=>location.href=link,badge);cover(t,n);return t}));$('services').append(el('h2',name),r);
+  const r=el('div','','row');r.append(...list.map(n=>{const t=tile(n,()=>{let g=games.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!g){g={name:n,link,played:0};games.push(g);save()}openGame(g)},badge);cover(t,n);return t}));$('services').append(el('h2',name),r);
 }
 const HELP={'Backbone':'Plug your iPhone into the controller (USB-C or Lightning, depending on the model). No Bluetooth pairing is needed. Then press any button.',
 'Xbox':'Turn the controller on, then hold the pair button until the Xbox button flashes quickly. On iPhone open Settings, Bluetooth and tap the controller.',
@@ -152,8 +328,23 @@ let prev=[];
   if(!document.querySelector('dialog[open]'))[()=>move(-1,0),()=>move(1,0),()=>move(0,-1),()=>move(0,1),press].forEach((f,i)=>{if(now[i]&&!prev[i])f()});
   prev=now;requestAnimationFrame(poll);
 })();
+
+document.querySelectorAll('[data-main-nav]').forEach(b=>b.addEventListener('click',()=>{
+ const target=b.dataset.mainNav;
+ document.querySelectorAll('[data-main-nav]').forEach(x=>x.classList.toggle('active',x===b));
+ const destinations={home:'hero',library:'title',discover:'ways',controllers:'pads'};
+ if(target==='controllers'){$('help').textContent='Choose your controller to see connection instructions.';$('pads').showModal();return}
+ $(destinations[target])?.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+
 render();
 const back=new URLSearchParams(location.search).get('steam');
 if(back){history.replaceState(null,'','/');$('acct').showModal();if(back==='ok')importSteam();else $('msg').textContent='Steam sign-in failed.'}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script><nav id="mainNav" aria-label="Main navigation">
+<button class="active" data-main-nav="home"><b>⌂</b><span>Home</span></button>
+<button data-main-nav="library"><b>▦</b><span>Library</span></button>
+<button data-main-nav="discover"><b>✦</b><span>Discover</span></button>
+<button data-main-nav="controllers"><b>⌘</b><span>Controllers</span></button>
+</nav>
+</body></html>
