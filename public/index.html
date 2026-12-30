@@ -71,13 +71,42 @@ body,body:is(*){grid-template:"head" auto "tabs" auto "info" minmax(0,1fr) "rail
 .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row input{margin:0;flex:1;min-width:0}
 .row a{color:var(--pop);font-size:13px;width:92px;flex:none}
 .steam{color:var(--pop);font-weight:600;margin-right:10px}
+
+/* home screen */
+html,body{overflow:hidden}
+body,body:is(*){display:block;height:100dvh;overflow-y:auto;padding-bottom:90px}
+#bg{inset:0;position:fixed;filter:none;background-position:center top}
+#bg::after{background:linear-gradient(#0003,transparent 25%,#0007 60%,#07060ff2)}
+.glass,header button,header input,#status,#info{background:#ffffff26;border:1px solid #ffffff40;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+header{position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));padding:0;gap:10px;justify-content:flex-start}
+header h1{display:none}
+header button,#add{width:50px;height:50px;padding:0;font-size:22px;color:#fff;border-radius:50%}
+#q{order:4;width:0;padding:0;border:0;opacity:0;height:50px;transition:width .2s}
+#q.open{width:200px;padding:0 18px;border:1px solid #ffffff40;opacity:1}
+#status{position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));height:50px;display:flex;align-items:center;gap:14px;padding:0 22px;border-radius:99px;font-weight:600}
+#status #pad{font-size:13px;opacity:.85;max-width:180px}
+nav{display:flex;gap:22px;padding:clamp(96px,30vh,330px) 40px 0}
+nav button,nav button.on{background:none;border:0;padding:0;font-size:clamp(20px,5.5vh,34px);font-weight:800;text-shadow:0 2px 10px #000a;opacity:.55}
+nav button.on{opacity:1}
+#rail,#more{display:flex;align-items:center;gap:18px;overflow-x:auto;padding:18px 40px;height:auto;container-type:normal;scroll-padding:40px;scrollbar-width:none}
+.tile,.tile.sel{flex:none;width:auto;height:clamp(170px,44vh,330px);aspect-ratio:3/4;margin:0;border-radius:22px;opacity:1;border:1px solid #ffffff33}
+.tile.sel{transform:scale(1.07);border:3px solid #fff;box-shadow:0 14px 40px #000b}
+.tile:has(.art) span{display:none}.tile.sel:has(.art) span{display:block}
+#rail .tile.new,#more .tile.ghost{font-size:40px;background:#ffffff1f}
+#more .tile.ghost{height:120px;aspect-ratio:16/9;font-size:16px}
+section h3{font-size:clamp(20px,5.5vh,34px);font-weight:800;padding:14px 40px 0}
+#info{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:auto;padding:8px;gap:8px;border-radius:99px;display:flex;flex-wrap:nowrap}
+#info:empty{display:none}#info h2{display:none}#info h2:only-child{display:block;font-size:18px;padding:0 12px}
+#info button{padding:9px 16px}
+@media(orientation:portrait){#status #pad{display:none}header button,#add{width:44px;height:44px}#q.open{width:110px}nav{padding-left:20px;gap:14px}#rail,#more{padding-left:20px}}
 </style></head><body><div id="bg"></div><div id="bg"></div>
-<header><h1>Mainstay</h1><input id="q" type="search" placeholder="Search"><button id="acctBtn">Accounts</button><button id="add">Add game</button></header>
-<nav><button data-f="all" class="on">All games</button><button data-f="fav">Favorites</button><button data-f="recent">Recent</button></nav>
-<main id="rail"></main><div id="info"></div><footer><span id="pad">Press a button to connect your controller</span><span><kbd>A</kbd> Play <kbd>L R</kbd> Tabs</span></footer>
+<header><h1>Mainstay</h1><input id="q" type="search" placeholder="Search"><button id="acctBtn" aria-label="Accounts">👤</button><button id="add" aria-label="Add game">+</button><button id="find" aria-label="Search">⌕</button></header>
+<nav><button data-f="all" class="on">Your games</button><button data-f="fav">Favorites</button><button data-f="recent">Recent</button></nav>
+<main id="rail"></main><section id="extra"><h3>Cloud gaming</h3><div id="more"></div></section><div id="status"><span id="clock"></span><span id="pad">🎮 No controller</span></div><div id="info"></div>
 <dialog id="dlg"><form method="dialog" id="form">
 <input id="name" placeholder="Game name" required>
 <input id="link" placeholder="Launch link (https:// or app link)">
+<input id="hero" type="url" placeholder="Background image link (https://)">
 <input id="icon" type="url" placeholder="Icon image link (https://)">
 <label>Cover image<input id="art" type="file" accept="image/*"></label>
 <button class="main" value="save">Save game</button> <button value="cancel" formnovalidate>Cancel</button>
@@ -101,16 +130,20 @@ function render(){
   $('rail').replaceChildren(...l.map((g,i)=>{
     const t=btn('',()=>{sel===i?play(g):(sel=i,render())},'tile'+(i===sel?' sel':''));
     const hue=[...g.name].reduce((a,c)=>a+c.charCodeAt(0)*47,0)%360;t.style.setProperty('--t',hue);
-    if(g.art)t.style.backgroundImage=`url("${g.art}")`;else{const b=document.createElement('b');b.textContent=[...g.name][0]||'';t.append(b)}
+    if(g.art){t.style.backgroundImage=`url("${g.art}")`;const m=document.createElement('i');m.className='art';t.append(m)}else{const b=document.createElement('b');b.textContent=[...g.name][0]||'';t.append(b)}
     const s=document.createElement('span');s.textContent=g.name;t.append(s);return t;
   }));
   const g=l[sel];
+  $('more').replaceChildren();
   for(const [name,link] of [['GeForce NOW','https://play.geforcenow.com'],['Xbox Cloud Gaming','https://www.xbox.com/play'],['Amazon Luna','https://luna.amazon.com']]){
-    if(!games.some(x=>x.link.includes(new URL(link).host)))$('rail').append(btn('Add '+name,()=>{games.push({name,link});sel=games.length-1;tab(tabs[0]);save()},'tile ghost'));
+    if(!games.some(x=>x.link.includes(new URL(link).host)))$('more').append(btn('Add '+name,()=>{games.push({name,link});sel=games.length-1;tab(tabs[0]);save()},'tile ghost'));
   }
+  $('extra').hidden=!$('more').children.length;
   $('rail').append(btn('+',()=>open_(),'tile new'));
   const th=$('rail').children[sel];
-  $('bg').style.background=g?.art?`url("${g.art}") center/cover`:`radial-gradient(circle at 30% 30%,hsl(${th?.style.getPropertyValue('--t')||255} 80% 55%),#07060f 70%)`;
+  const app=/store\.steampowered\.com\/app\/(\d+)/.exec(g?.link||'');
+  const wide=[g?.hero,app&&`https://cdn.cloudflare.steamstatic.com/steam/apps/${app[1]}/library_hero.jpg`,g?.art].filter(Boolean);
+  $('bg').style.background=wide.length?wide.map(u=>`url("${u}") center top/cover`).join(','):`radial-gradient(circle at 70% 20%,hsl(${th?.style.getPropertyValue('--t')||255} 80% 60%),#07060f 75%)`;
   const h=document.createElement('h2');
   h.textContent=g?g.name:games.length?'No games match':'Add your first game';
   $('info').replaceChildren(h,...g?[btn('Play',()=>play(g),'main'),
@@ -124,7 +157,7 @@ function play(g){
   if(!g.link||/^\s*(javascript|data|vbscript):/i.test(g.link)){open_(g);return}
   g.played=Date.now();save();render();location.href=g.link.trim();
 }
-function open_(g){editing=g||null;$('form').reset();$('name').value=g?.name||'';$('link').value=g?.link||'';$('icon').value=g?.art?.startsWith('https:')?g.art:'';$('dlg').returnValue='';$('dlg').showModal()}
+function open_(g){editing=g||null;$('form').reset();$('name').value=g?.name||'';$('link').value=g?.link||'';$('hero').value=g?.hero||'';$('icon').value=g?.art?.startsWith('https:')?g.art:'';$('dlg').returnValue='';$('dlg').showModal()}
 function shrink(file){return new Promise(res=>{
   const img=new Image();img.onload=()=>{
     const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(img.width,img.height));
@@ -134,7 +167,8 @@ function shrink(file){return new Promise(res=>{
 $('dlg').onclose=async()=>{
   if($('dlg').returnValue!=='save')return;
   const g=editing||{};g.name=$('name').value.trim();g.link=$('link').value.trim();
-  const f=$('art').files[0];const u=$('icon').value.trim();
+  const f=$('art').files[0];const u=$('icon').value.trim(),w=$('hero').value.trim();
+  g.hero=/^https:\/\//i.test(w)?w.replace(/"/g,'%22'):'';
   if(f)g.art=await shrink(f);else if(/^https:\/\//i.test(u))g.art=u.replace(/"/g,'%22');else if(g.art?.startsWith('https:'))delete g.art;
   if(!editing)games.push(g);save();render();
 };
@@ -146,7 +180,7 @@ tabs.forEach(b=>b.onclick=()=>tab(b));
 let prev=[];
 (function pad(){
   const pads=[...navigator.getGamepads?.()||[]].filter(p=>p&&p.connected);
-  const msg=pads.length?'Connected: '+pads.map(p=>p.id).join(', '):'Press a button to connect your controller';
+  const msg=pads.length?'🎮 '+pads[0].id:'🎮 No controller';
   if($('pad').textContent!==msg)$('pad').textContent=msg;
   const now=[false,false,false,false,false];
   for(const p of pads){
@@ -188,6 +222,8 @@ async function importSteam(){
 $('import').onclick=importSteam;
 const back=new URLSearchParams(location.search).get('steam');
 if(back){history.replaceState(null,'','/');$('acct').showModal();if(back==='ok')importSteam();else $('msg').textContent='Steam sign-in failed. Try again.'}
+$('find').onclick=()=>{const q=$('q');if(q.classList.toggle('open'))q.focus();else{q.value='';sel=0;render()}};
+const tick=()=>$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,10000);
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
